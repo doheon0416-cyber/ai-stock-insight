@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# 배포 도메인이 확정되면 아래 Sitemap 주소를 실제 도메인으로 바꿔 주세요.
+Sitemap: https://doheon0416-cyber.github.io/ai-stock-insight/sitemap.xml

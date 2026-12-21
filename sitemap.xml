@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 배포 도메인이 확정되면 doheon0416-cyber.github.io/ai-stock-insight 을 실제 도메인으로 모두 바꿔 주세요. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://doheon0416-cyber.github.io/ai-stock-insight/</loc>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://doheon0416-cyber.github.io/ai-stock-insight/#005930.KS</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://doheon0416-cyber.github.io/ai-stock-insight/#NVDA</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://doheon0416-cyber.github.io/ai-stock-insight/#TSLA</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+</urlset>
