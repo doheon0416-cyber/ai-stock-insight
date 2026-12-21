@@ -8,9 +8,11 @@
 <meta name="keywords" content="AI 주가 분석, 주식 시뮬레이션, 몬테카를로 시뮬레이션, 백테스트, 자동 최적화, 삼성전자 주가, SK하이닉스, NVDA, TSLA, AAPL, RSI, MACD, 이동평균선, 미국채 10년 금리, 원달러 환율, VIX, 뉴스 감성, 관심종목 포트폴리오, AI 스톡 인사이트">
 <meta name="author" content="AI 스톡 인사이트">
 <meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="USRrHfndkXcC2whNPYHjVhNisQ2zTv1QDta97hdZOI8" />
 <meta name="theme-color" content="#3182F6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1216" media="(prefers-color-scheme: dark)">
-<!-- 배포 도메인이 확정되면 아래 canonical 및 og:url 을 실제 주소로 바꿔 주세요. -->
+<link rel="canonical" href="https://doheon0416-cyber.github.io/ai-stock-insight/">
+<meta property="og:url" content="https://doheon0416-cyber.github.io/ai-stock-insight/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AI 스톡 인사이트">
 <meta property="og:title" content="AI 스톡 인사이트 — 무료 AI 주가 분석 · 몬테카를로 시뮬레이션">
@@ -1971,7 +1973,7 @@ async function fetchRemoteTicker(rawQuery){
       }
     }
   }
-  dd.innerHTML = `<div class="search-empty"><b style="color:var(--up)">‘${escapeHtml(rawQuery)}’ 종목을 불러오지 못했습니다.</b><br><br>목록에 없는 종목은 Yahoo Finance 온라인 조회(공개 CORS 프록시)를 시도하지만, 네트워크 차단·CORS 제한·티커 표기 오류(예: AAPL, 005930.KS)로 실패할 수 있습니다. 잠시 후 다시 시도하거나, 위 목록의 18개 주요 종목 중에서 골라 주세요.</div>`;
+  dd.innerHTML = `<div class="search-empty"><b style="color:var(--up)">‘${escapeHtml(rawQuery)}’ 종목을 불러오지 못했습니다.</b><br><br>목록에 없는 종목은 Yahoo Finance 온라인 조회(공개 CORS 프록시)를 시도하지만, 현재 프록시 제한 또는 티커 표기 오류(예: AAPL, 005930.KS)로 조회되지 않을 수 있습니다. 아래 전체 커버리지 ${state.stocks.length}개 주요 종목·ETF/ETN 중에서 골라 주세요.</div>`;
   openDropdown();
   console.warn('remote fetch failed', rawQuery, lastErr);
 }
