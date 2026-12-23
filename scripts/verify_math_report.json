@@ -1,0 +1,341 @@
+{
+  "generated_at": "2026-12-21T17:22:46+00:00",
+  "node_version": "v22.12.0",
+  "math_module": "math.js",
+  "tolerance": 1e-09,
+  "weight_sets": {
+    "balanced": {
+      "trend": 30,
+      "mom": 20,
+      "vol": 15,
+      "pos": 15,
+      "macro": 10,
+      "news": 10
+    },
+    "momentum": {
+      "trend": 25,
+      "mom": 40,
+      "vol": 5,
+      "pos": 15,
+      "macro": 5,
+      "news": 10
+    },
+    "stable": {
+      "trend": 15,
+      "mom": 10,
+      "vol": 35,
+      "pos": 20,
+      "macro": 15,
+      "news": 5
+    }
+  },
+  "stocks_checked": 43,
+  "fields_compared": 139062,
+  "max_abs_diff_overall": 4.440892098500626e-16,
+  "pass": true,
+  "passed_stocks": 43,
+  "per_stock": [
+    {
+      "ticker": "005930.KS",
+      "fields_compared": 3164,
+      "max_abs_diff": 2.220446049250313e-16,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "000660.KS",
+      "fields_compared": 3164,
+      "max_abs_diff": 2.220446049250313e-16,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "005380.KS",
+      "fields_compared": 3164,
+      "max_abs_diff": 0.0,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "035420.KS",
+      "fields_compared": 3164,
+      "max_abs_diff": 1.1102230246251565e-16,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "035720.KS",
+      "fields_compared": 3164,
+      "max_abs_diff": 5.551115123125783e-17,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "373220.KS",
+      "fields_compared": 3164,
+      "max_abs_diff": 0.0,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "005490.KS",
+      "fields_compared": 3164,
+      "max_abs_diff": 1.1102230246251565e-16,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "068270.KS",
+      "fields_compared": 3164,
+      "max_abs_diff": 0.0,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "AAPL",
+      "fields_compared": 3262,
+      "max_abs_diff": 5.551115123125783e-17,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "NVDA",
+      "fields_compared": 3262,
+      "max_abs_diff": 0.0,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "TSLA",
+      "fields_compared": 3262,
+      "max_abs_diff": 0.0,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "MSFT",
+      "fields_compared": 3262,
+      "max_abs_diff": 1.1102230246251565e-16,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "AMZN",
+      "fields_compared": 3262,
+      "max_abs_diff": 0.0,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "GOOGL",
+      "fields_compared": 3262,
+      "max_abs_diff": 0.0,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "META",
+      "fields_compared": 3262,
+      "max_abs_diff": 0.0,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "AMD",
+      "fields_compared": 3262,
+      "max_abs_diff": 1.1102230246251565e-16,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "SPY",
+      "fields_compared": 3262,
+      "max_abs_diff": 2.7755575615628914e-17,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "QQQ",
+      "fields_compared": 3262,
+      "max_abs_diff": 0.0,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "069500.KS",
+      "fields_compared": 3164,
+      "max_abs_diff": 1.1102230246251565e-16,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "122630.KS",
+      "fields_compared": 3164,
+      "max_abs_diff": 2.220446049250313e-16,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "252670.KS",
+      "fields_compared": 3164,
+      "max_abs_diff": 0.0,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "360750.KS",
+      "fields_compared": 3164,
+      "max_abs_diff": 0.0,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "133690.KS",
+      "fields_compared": 3164,
+      "max_abs_diff": 2.7755575615628914e-17,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "091160.KS",
+      "fields_compared": 3164,
+      "max_abs_diff": 1.1102230246251565e-16,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "TQQQ",
+      "fields_compared": 3262,
+      "max_abs_diff": 1.1102230246251565e-16,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "SOXL",
+      "fields_compared": 3262,
+      "max_abs_diff": 2.220446049250313e-16,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "SCHD",
+      "fields_compared": 3262,
+      "max_abs_diff": 0.0,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "TLT",
+      "fields_compared": 3262,
+      "max_abs_diff": 0.0,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "GLD",
+      "fields_compared": 3262,
+      "max_abs_diff": 0.0,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "VXX",
+      "fields_compared": 3262,
+      "max_abs_diff": 2.220446049250313e-16,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "NRGU",
+      "fields_compared": 3262,
+      "max_abs_diff": 1.1102230246251565e-16,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "360200.KS",
+      "fields_compared": 3164,
+      "max_abs_diff": 2.7755575615628914e-17,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "367380.KS",
+      "fields_compared": 3164,
+      "max_abs_diff": 2.7755575615628914e-17,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "411060.KS",
+      "fields_compared": 3164,
+      "max_abs_diff": 0.0,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "446720.KS",
+      "fields_compared": 3164,
+      "max_abs_diff": 0.0,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "466920.KS",
+      "fields_compared": 3164,
+      "max_abs_diff": 0.0,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "379780.KS",
+      "fields_compared": 3164,
+      "max_abs_diff": 0.0,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "530107.KS",
+      "fields_compared": 3388,
+      "max_abs_diff": 2.220446049250313e-16,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "530134.KS",
+      "fields_compared": 3388,
+      "max_abs_diff": 4.440892098500626e-16,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "530063.KS",
+      "fields_compared": 3388,
+      "max_abs_diff": 1.1102230246251565e-16,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "530056.KS",
+      "fields_compared": 3388,
+      "max_abs_diff": 0.0,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "610089.KS",
+      "fields_compared": 3388,
+      "max_abs_diff": 2.220446049250313e-16,
+      "status": "PASS",
+      "mismatches": []
+    },
+    {
+      "ticker": "570117.KS",
+      "fields_compared": 3388,
+      "max_abs_diff": 2.220446049250313e-16,
+      "status": "PASS",
+      "mismatches": []
+    }
+  ],
+  "data_updated_at": "2026-12-22T02:22:43+09:00"
+}
