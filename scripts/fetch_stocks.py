@@ -8,7 +8,8 @@ AI 스톡 인사이트 — 실시간 시장 데이터 수집 스크립트
    변화·최근 60거래일 추이를 수집해 data/stocks.json 의 `macro` 필드에 저장합니다.
 3) 종목별 최신 뉴스 헤드라인 3~5건(Google News RSS → Yahoo Finance RSS 순)을 수집하고
    키워드 기반 뉴스 감성 점수(-100 ~ +100)를 계산해 각 종목의 `news` / `news_sentiment` 에 저장합니다.
-   (뉴스 수집 실패 시 빈 배열/0으로 안전 처리)
+   (Google News RSS 가 연속 실패하면 서킷 브레이커로 남은 종목의 호출을 건너뛰고,
+    뉴스를 새로 받지 못한 종목은 기존 data/stocks.json 의 뉴스 데이터를 유지)
 
 사용법:
     python3 scripts/fetch_stocks.py              # 전체 갱신
@@ -46,6 +47,15 @@ USER_AGENTS = [
 ]
 
 BASE_HOSTS = ["https://query1.finance.yahoo.com", "https://query2.finance.yahoo.com"]
+
+# 뉴스 RSS 호출 정책
+# - Google News RSS 는 장애 시 503 응답을 수십 초씩 돌려주는 일이 있어 재시도 없이 짧은 타임아웃만 둔다.
+# - 뉴스 소스가 연속 실패하면(임계치) 이번 실행의 남은 종목은 그 소스 호출을 건너뛴다(서킷 브레이커).
+NEWS_BREAKER_THRESHOLD = 3
+GOOGLE_NEWS_TRIES = 1
+GOOGLE_NEWS_TIMEOUT = 8
+YAHOO_RSS_TRIES = 1
+YAHOO_RSS_TIMEOUT = 8
 
 # 종목 메타데이터: 한글명 · 영문명 · 티커 · 섹터 · 시장 · 뉴스 검색어
 UNIVERSE = [
@@ -509,28 +519,87 @@ def score_sentiment(titles: list[str]) -> tuple[int, int, int]:
     return max(-100, min(100, score)), pos, neg
 
 
-def fetch_news(row: dict, limit: int = 5) -> tuple[list[dict], str | None]:
-    """Google News RSS 우선 → 실패/부족 시 Yahoo Finance RSS 보완. 실패 시 ([], None)."""
+class NewsCircuitBreaker:
+    """뉴스 RSS 소스가 연속 실패하면 이번 실행의 남은 종목은 그 소스 호출을 건너뛴다."""
+
+    def __init__(self, label: str, name: str, threshold: int = NEWS_BREAKER_THRESHOLD):
+        self.label = label  # 로그 태그: news(google) / news(yahoo)
+        self.name = name  # 사람이 읽는 소스 이름
+        self.threshold = threshold
+        self.consecutive_failures = 0
+        self.tripped = False
+        self.skipped = 0
+
+    def allow(self) -> bool:
+        if self.tripped:
+            self.skipped += 1
+            return False
+        return True
+
+    def record_success(self) -> None:
+        self.consecutive_failures = 0
+
+    def record_failure(self, ticker: str, err: Exception) -> None:
+        self.consecutive_failures += 1
+        print(f"[WARN] news({self.label}) {ticker}: {err}", file=sys.stderr)
+        if not self.tripped and self.consecutive_failures >= self.threshold:
+            self.tripped = True
+            print(
+                f"[WARN] {self.name} 연속 {self.consecutive_failures}회 실패 — 서킷 브레이커 발동. "
+                f"이번 실행에서는 남은 종목의 {self.name} 호출을 건너뜁니다.",
+                file=sys.stderr,
+            )
+
+
+def fetch_news(
+    row: dict,
+    limit: int = 5,
+    breakers: tuple[NewsCircuitBreaker, NewsCircuitBreaker] | None = None,
+) -> tuple[list[dict], str | None]:
+    """Google News RSS 우선 → 실패/부족 시 Yahoo Finance RSS 보완. 실패 시 ([], None).
+
+    breakers=(google, yahoo) 를 넘기면 연속 실패 시 서킷 브레이커가 열려 남은 종목의 호출을 건너뛴다.
+    """
     items: list[dict] = []
     used_source: str | None = None
+    google_breaker, yahoo_breaker = breakers if breakers else (None, None)
     query = row.get("news_query") or row["name_ko"]
-    try:
-        raw = _request_bytes(_google_news_url(query, row.get("market", "US")))
-        got = _parse_rss(raw, "google_news")
-        if got:
-            items.extend(got)
-            used_source = "Google News RSS"
-    except Exception as e:  # noqa: BLE001
-        print(f"[WARN] news(google) {row['ticker']}: {e}", file=sys.stderr)
-    if len(items) < 3:
+    if google_breaker is None or google_breaker.allow():
         try:
-            raw = _request_bytes(_yahoo_rss_url(row["ticker"]))
+            raw = _request_bytes(
+                _google_news_url(query, row.get("market", "US")),
+                tries=GOOGLE_NEWS_TRIES,
+                timeout=GOOGLE_NEWS_TIMEOUT,
+            )
+            got = _parse_rss(raw, "google_news")
+            if got:
+                items.extend(got)
+                used_source = "Google News RSS"
+            if google_breaker is not None:
+                google_breaker.record_success()
+        except Exception as e:  # noqa: BLE001
+            if google_breaker is not None:
+                google_breaker.record_failure(row["ticker"], e)
+            else:
+                print(f"[WARN] news(google) {row['ticker']}: {e}", file=sys.stderr)
+    if len(items) < 3 and (yahoo_breaker is None or yahoo_breaker.allow()):
+        try:
+            raw = _request_bytes(
+                _yahoo_rss_url(row["ticker"]),
+                tries=YAHOO_RSS_TRIES,
+                timeout=YAHOO_RSS_TIMEOUT,
+            )
             got = _parse_rss(raw, "yahoo_finance", default_publisher="Yahoo Finance")
             if got:
                 items.extend(got)
                 used_source = (used_source + " + Yahoo Finance RSS") if used_source else "Yahoo Finance RSS"
+            if yahoo_breaker is not None:
+                yahoo_breaker.record_success()
         except Exception as e:  # noqa: BLE001
-            print(f"[WARN] news(yahoo) {row['ticker']}: {e}", file=sys.stderr)
+            if yahoo_breaker is not None:
+                yahoo_breaker.record_failure(row["ticker"], e)
+            else:
+                print(f"[WARN] news(yahoo) {row['ticker']}: {e}", file=sys.stderr)
 
     # 중복 제거(제목 기준) 후 최신순 정렬
     seen, dedup = set(), []
@@ -542,6 +611,42 @@ def fetch_news(row: dict, limit: int = 5) -> tuple[list[dict], str | None]:
         dedup.append(it)
     dedup.sort(key=lambda x: x.get("published_at") or "", reverse=True)
     return dedup[:limit], used_source
+
+
+def _keep_previous_news(stock: dict, prev: dict | None) -> int:
+    """새 뉴스를 받지 못했을 때 기존 data/stocks.json 의 뉴스 필드를 그대로 유지한다. 유지한 건수 반환."""
+    if not prev:
+        return 0
+    stock["news"] = prev["news"]
+    stock["news_sentiment"] = prev["news_sentiment"]
+    stock["news_pos_hits"] = prev["news_pos_hits"]
+    stock["news_neg_hits"] = prev["news_neg_hits"]
+    stock["news_source"] = prev["news_source"]
+    return len(stock["news"])
+
+
+def _load_previous_news(out: Path) -> dict[str, dict]:
+    """기존 data/stocks.json 에서 종목별 뉴스 필드만 읽어 둔다(뉴스 수집을 건너뛸 때 보존용)."""
+    prev: dict[str, dict] = {}
+    try:
+        if not out.exists():
+            return prev
+        data = json.loads(out.read_text(encoding="utf-8"))
+        for s in data.get("stocks", []):
+            ticker = s.get("ticker")
+            if not ticker or not s.get("news"):
+                continue
+            prev[ticker] = {
+                "news": s["news"],
+                "news_sentiment": s.get("news_sentiment") or 0,
+                "news_pos_hits": s.get("news_pos_hits") or 0,
+                "news_neg_hits": s.get("news_neg_hits") or 0,
+                "news_source": s.get("news_source"),
+            }
+    except Exception as e:  # noqa: BLE001
+        print(f"[WARN] 기존 뉴스 데이터를 읽지 못했습니다({out}): {e}", file=sys.stderr)
+        return {}
+    return prev
 
 
 # ====================== main ======================
@@ -593,21 +698,44 @@ def main(argv: list[str] | None = None) -> int:
         time.sleep(0.3)
 
     # ---- 종목별 뉴스 & 감성 ----
-    if not args.skip_news:
+    out = Path(args.out)
+    prev_news = _load_previous_news(out)
+    kept = 0  # 새 뉴스를 못 받아 기존 뉴스를 유지한 종목 수
+    if args.skip_news:
+        # 뉴스 수집을 생략해도 기존 뉴스 데이터는 지우지 않는다.
+        for row, stock in pairs:
+            if _keep_previous_news(stock, prev_news.get(row["ticker"])):
+                kept += 1
+    else:
+        breakers = (
+            NewsCircuitBreaker("google", "Google News RSS"),
+            NewsCircuitBreaker("yahoo", "Yahoo Finance RSS"),
+        )
         for row, stock in pairs:
             try:
-                news, news_source = fetch_news(row, limit=5)
+                news, news_source = fetch_news(row, limit=5, breakers=breakers)
             except Exception as e:  # noqa: BLE001
                 news, news_source = [], None
                 print(f"[WARN] news {row['ticker']}: {e}", file=sys.stderr)
-            score, pos_hits, neg_hits = score_sentiment([n["title"] for n in news]) if news else (0, 0, 0)
-            stock["news"] = news
-            stock["news_sentiment"] = score
-            stock["news_pos_hits"] = pos_hits
-            stock["news_neg_hits"] = neg_hits
-            stock["news_source"] = news_source if news else None
-            top = news[0]["title"][:60] if news else "(없음)"
-            print(f"[NEWS] {row['ticker']:10s} {len(news)}건 · 감성 {score:+d} (긍 {pos_hits}/부 {neg_hits}) · {top}")
+            if news:
+                score, pos_hits, neg_hits = score_sentiment([n["title"] for n in news])
+                stock["news"] = news
+                stock["news_sentiment"] = score
+                stock["news_pos_hits"] = pos_hits
+                stock["news_neg_hits"] = neg_hits
+                stock["news_source"] = news_source
+                top = news[0]["title"][:60]
+                print(f"[NEWS] {row['ticker']:10s} {len(news)}건 · 감성 {score:+d} (긍 {pos_hits}/부 {neg_hits}) · {top}")
+            else:
+                n_prev = _keep_previous_news(stock, prev_news.get(row["ticker"]))
+                if n_prev:
+                    kept += 1
+                    print(
+                        f"[NEWS] {row['ticker']:10s} 0건 · 기존 뉴스 {n_prev}건 유지 "
+                        f"(감성 {stock['news_sentiment']:+d}) · {stock['news'][0]['title'][:60]}"
+                    )
+                else:
+                    print(f"[NEWS] {row['ticker']:10s} 0건 · 감성 +0 (긍 0/부 0) · (없음)")
             time.sleep(0.3)
 
     now = datetime.now(KST)
@@ -632,11 +760,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"stocks: {len(stocks)}개, macro: {len(macro)}개, 뉴스: {sum(1 for s in stocks if s['news'])}개 종목, 실패: {failed or '없음'}")
         return 0
 
-    out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     size_kb = out.stat().st_size / 1024
-    print(f"\n저장 완료: {out} ({size_kb:.1f} KB) · 종목 {len(stocks)}개 · 거시 {len(macro)}개 · 갱신 {payload['updated_at_display']}")
+    print(f"\n저장 완료: {out} ({size_kb:.1f} KB) · 종목 {len(stocks)}개 · 거시 {len(macro)}개 · 뉴스 유지 {kept}개 · 갱신 {payload['updated_at_display']}")
     if failed:
         print(f"실패한 티커: {', '.join(failed)}")
     return 0
